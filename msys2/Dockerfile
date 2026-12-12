@@ -9,7 +9,7 @@ FROM debian:trixie
 
 # Copy over wine and install the runtime deps
 RUN apt update \
-    && apt install -y --no-install-recommends xvfb wine64 xauth ca-certificates \
+    && apt install -y --no-install-recommends wine64 ca-certificates \
     && apt remove -y wine64 libwine \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /wine /
@@ -20,8 +20,17 @@ RUN ldconfig
 ENV TZ=UTC
 ENV WINEDLLOVERRIDES="mshtml=d;mscoree=d"
 
+# Give Wine's Wayland probe a private runtime directory, even without a display,
+# Otherwise it complains about the missing runtime directory.
+ENV XDG_RUNTIME_DIR=/run/user/0
+RUN install -d -m 0700 "$XDG_RUNTIME_DIR"
+
 # XXX: otherwise things hang
 RUN WINEDEBUG=-all wineboot --init && wineserver --wait
+
+# Use Wayland/X11 when a compFositor is available, or the null driver when headless.
+RUN WINEDEBUG=-all wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d wayland,x11,null /f \
+    && wineserver --wait
 
 # Copy over MSYS2
 COPY --from=build /tmp/msys64 /root/.wine/drive_c/msys64

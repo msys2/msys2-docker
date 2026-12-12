@@ -22,6 +22,19 @@ $ docker run -it ghcr.io/msys2/msys2-docker-experimental msys2 -c "uname -a"
 MINGW64_NT-10.0-19043 51eee8aa4763 3.4.10.x86_64 2024-04-08 18:11 UTC x86_64 Msys
 ```
 
+### Show Wine windows on a Wayland desktop
+
+From a Linux Wayland session, mount your compositor's socket into the
+container:
+
+```sh
+docker run --rm -it \
+  --mount "type=bind,src=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY,dst=/tmp/msys2-wayland,readonly" \
+  -e WAYLAND_DISPLAY=/tmp/msys2-wayland \
+  ghcr.io/msys2/msys2-docker-experimental \
+  msys2 -c "notepad.exe"
+```
+
 Acknowledgments:
 
 * The Dockerfile is inspired by the following

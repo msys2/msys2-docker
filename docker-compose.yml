@@ -12,6 +12,17 @@ services:
         ghcr.io/msys2/msys2-docker-build-base: "service:build-base"
     image: ghcr.io/msys2/msys2-docker-experimental:latest
 
+  msys2-wayland:
+    extends: msys2
+    environment:
+      WAYLAND_DISPLAY: /tmp/msys2-wayland
+    volumes:
+      - type: bind
+        source: ${XDG_RUNTIME_DIR:-/tmp}/${WAYLAND_DISPLAY:-wayland-0}
+        target: /tmp/msys2-wayland
+        bind:
+          create_host_path: false
+
   cygwin:
     build:
       context: ./cygwin
