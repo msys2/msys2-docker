@@ -26,12 +26,6 @@ RUN WINEDEBUG=-all wineboot --init && wineserver --wait
 # Copy over MSYS2
 COPY --from=build /tmp/msys64 /root/.wine/drive_c/msys64
 
-# XXX: Signature validation is too slow, so disable it for now
-# To keep the impact of this change lower, we only allow the main mirror
-RUN sed -i /root/.wine/drive_c/msys64/etc/pacman.conf -e 's/SigLevel    = Required/SigLevel = Never/g'
-RUN echo 'Server = https://repo.msys2.org/msys/$arch/' > /root/.wine/drive_c/msys64/etc/pacman.d/mirrorlist.msys
-RUN echo 'Server = https://repo.msys2.org/mingw/$repo/' > /root/.wine/drive_c/msys64/etc/pacman.d/mirrorlist.mingw
-
 # Not strictly necessary, let's skip it for now
 RUN sed -i 's/--refresh-keys/--version/g' '/root/.wine/drive_c/msys64/etc/post-install/07-pacman-key.post'
 

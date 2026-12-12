@@ -4,10 +4,6 @@ This repository provides Docker images including MSYS2.
 
 ## Linux & Wine
 
-**WARNING:** Package and database signature checks are currently disabled to
-speed up the build process. This Docker image is not recommended for production
-use.
-
 Simply run the image to get a shell:
 
 ```console
